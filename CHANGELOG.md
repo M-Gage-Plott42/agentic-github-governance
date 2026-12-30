@@ -36,7 +36,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Breaking change. Select `GOVERNANCE_PROFILE` before generating policy.
   Live bootstrap is limited to public solo templates. Team mode is preview only.
 - Gave disabled dependency scans a distinct check name. Added strict local
-  checks and explicit partial results. Git failures now stop storage audits.
+  checks and explicit partial results. Strict storage audits require an
+  explicit policy path. Git failures stop the audit. Strict pre-commit
+  verification rejects a nonempty `SKIP` override.
 - Linked to the CodeQL workflow for current pins to avoid stale version copies.
 - Updated Python and YAML lint to the verified `actions/setup-python`
   `v7.1.0` release commit; both workflows retain Python 3.12.

@@ -6,7 +6,7 @@ cd "$ROOT"
 STRICT=0
 PARTIAL=0
 WITH_BOUNDARIES=0
-BOUNDARY_CONFIG="$ROOT/docs/policies/storage_boundaries.example.json"
+BOUNDARY_CONFIG=""
 STRICT_BOUNDARIES=0
 
 usage() {
@@ -20,8 +20,8 @@ Options:
   --strict                    Fail if pre-commit is unavailable.
   --with-boundaries           Run storage boundary audit.
   --boundaries-config PATH    Boundary JSON config path.
-                              Default: docs/policies/storage_boundaries.example.json
-  --strict-boundaries         Fail on boundary findings (default: warn-only).
+                              Advisory default: docs/policies/storage_boundaries.example.json
+  --strict-boundaries         Require an explicit policy and fail on findings.
   -h, --help                  Show this help.
 USAGE
 }
@@ -57,6 +57,24 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ "$STRICT" -eq 1 && "$WITH_BOUNDARIES" -eq 1 ]]; then
+  STRICT_BOUNDARIES=1
+fi
+if [[ "$STRICT_BOUNDARIES" -eq 1 && -z "$BOUNDARY_CONFIG" ]]; then
+  echo "Supply --boundaries-config PATH for a strict audit." >&2
+  exit 2
+fi
+if [[ -n "${SKIP:-}" ]]; then
+  if [[ "$STRICT" -eq 1 ]]; then
+    echo "Strict verification requires an empty pre-commit SKIP list." >&2
+    exit 2
+  fi
+  PARTIAL=1
+fi
+if [[ -z "$BOUNDARY_CONFIG" ]]; then
+  BOUNDARY_CONFIG="$ROOT/docs/policies/storage_boundaries.example.json"
+fi
 
 echo "[quick-gate] ruleset payload smoke"
 bash "$ROOT/scripts/smoke_bootstrap_ruleset_payload.sh"

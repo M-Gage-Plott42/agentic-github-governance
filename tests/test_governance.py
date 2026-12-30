@@ -132,6 +132,34 @@ class PolicyTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("Config not found", r.stderr)
 
+    def test_strict_boundary_mode_requires_an_explicit_policy(self):
+        for flags in (("--strict-boundaries",), ("--strict", "--with-boundaries")):
+            r = self.script("run_repo_quick_gate", *flags)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("--boundaries-config", r.stderr)
+
+    def test_tracked_local_file_fails_even_if_later_ignored(self):
+        policy = self.checkout / "policy.json"
+        policy.write_text(json.dumps({"local_only": ["scratch/"], "tracked": ["src/"]}))
+        (self.checkout / "scratch").mkdir()
+        (self.checkout / "scratch" / "example").write_text("synthetic")
+        (self.checkout / ".gitignore").write_text("scratch/\n")
+        flags = ("--strict-boundaries", "--boundaries-config", "policy.json")
+        before = self.script("run_repo_quick_gate", *flags)
+        self.assertEqual(before.returncode, 0, before.stderr)
+        self.assertIn("Storage boundary audit passed", before.stdout)
+        subprocess.run(
+            ["git", "add", "-f", "scratch/example"], cwd=self.checkout, check=True
+        )
+        after = self.script("run_repo_quick_gate", *flags)
+        self.assertNotEqual(after.returncode, 0)
+        self.assertIn("has tracked files", after.stdout)
+
+    def test_strict_mode_rejects_hook_omissions(self):
+        r = self.script("run_repo_quick_gate", "--strict", SKIP="ruff")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("SKIP", r.stderr)
+
     def test_git_errors_are_not_empty_results(self):
         for fn in (boundaries._is_ignored, boundaries._tracked_entries):
             with patch.object(

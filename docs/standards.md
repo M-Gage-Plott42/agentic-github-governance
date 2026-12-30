@@ -69,7 +69,8 @@ This template consolidates maintainership patterns proven in the following repos
   actual scan before requiring `dependency-review`.
 - The quick gate reports `PARTIAL` for unavailable pre-commit or an advisory
   boundary audit. `--strict` requires pre-commit and `--strict-boundaries`
-  activates and enforces the configured Git audit.
+  requires an explicit policy path and enforces the Git audit. A nonempty
+  `SKIP` list fails strict pre-commit verification.
 - [AI-assisted review](ai-review.md) describes additional checks to configure
   at the destination, including secret scans and independent test integrity.
   Candidate-controlled automation alone cannot establish independence.

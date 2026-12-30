@@ -114,10 +114,10 @@ Use one command before push:
 bash scripts/run_repo_quick_gate.sh
 ```
 
-Use `--strict` to require pre-commit. The default diagnostic mode reports
+Use `--strict` to require pre-commit with no `SKIP` list. The default diagnostic mode reports
 `PARTIAL` when the tool is absent or the boundary audit is advisory.
 Strict boundary mode enables that audit even without `--with-boundaries`.
-Supply a real policy file for your checkout. This checks Git ignore and
+Strict audits require an explicit policy path. Supply the actual file for your checkout. This checks Git ignore and
 tracking state, with no control over file reads or network traffic.
 
 ```bash

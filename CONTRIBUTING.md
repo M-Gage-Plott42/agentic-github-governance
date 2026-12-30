@@ -32,10 +32,10 @@ bash -n scripts/bootstrap_repo.sh
 bash scripts/smoke_bootstrap_ruleset_payload.sh
 ```
 
-Optional (when boundary policy is configured):
+If configured, replace `path/to/policy.json` with the repository policy.
 
 ```bash
-bash scripts/run_repo_quick_gate.sh --with-boundaries --strict-boundaries
+bash scripts/run_repo_quick_gate.sh --strict --strict-boundaries --boundaries-config path/to/policy.json
 ```
 
 ## Pull Request Guidance

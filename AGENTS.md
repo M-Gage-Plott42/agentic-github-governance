@@ -33,10 +33,10 @@ Prefer changes that improve downstream reliability, security, and clarity.
   bash scripts/run_repo_quick_gate.sh
   ```
 
-- If storage boundaries are configured in downstream repos, run:
+- For configured storage boundaries substitute the actual policy path.
 
   ```bash
-  bash scripts/run_repo_quick_gate.sh --with-boundaries --strict-boundaries
+  bash scripts/run_repo_quick_gate.sh --strict --strict-boundaries --boundaries-config path/to/policy.json
   ```
 
 ## Context Map
