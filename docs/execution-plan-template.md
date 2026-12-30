@@ -57,3 +57,12 @@ agent/human collaboration explicit, auditable, and easy to steer mid-flight.
 - What changed:
 - Validation run:
 - Gaps / follow-up items:
+
+## Evidence for the reviewer
+
+- Authorized scope, data path and excluded operations
+- Base revision, candidate revision and actual tested revision
+- Baseline failure or preserved behavior, independent expected result
+- Evaluator changes, surviving mutations, skipped checks and failed attempts
+- Evidence observed directly, reported by others, inferred or still missing
+- Immediate stops, repair limit, reviewer and acceptance decision

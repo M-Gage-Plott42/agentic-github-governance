@@ -21,7 +21,8 @@ in the PR description.
 Run the same checks expected by CI:
 
 ```bash
-bash scripts/run_repo_quick_gate.sh
+bash scripts/run_repo_quick_gate.sh --strict
+python3 -m unittest discover -s tests -v
 ruff check .
 yamllint -c .yamllint.yml .
 markdownlint-cli2 "**/*.md"
@@ -42,7 +43,8 @@ bash scripts/run_repo_quick_gate.sh --with-boundaries --strict-boundaries
 1. Keep PRs focused on one logical improvement.
 2. Explain intent, risk, and rollback strategy in the PR description.
 3. Include links to relevant workflow runs for CI/security changes.
-4. Do not merge while required checks are red.
+4. Keep the reviewed head and tested revision explicit. Revisit evidence after changes.
+5. Hold the PR for missing, failed or unexpectedly skipped checks. Follow [the review guide](docs/ai-review.md).
 
 ## Documentation Entropy Controls
 
@@ -59,10 +61,10 @@ This template intentionally separates CodeQL rollout into two phases:
 
 1. Keep CodeQL running but not required until the repository has at least one
    confirmed green CodeQL run after configuration changes.
-2. Enable required CodeQL checks by rerunning bootstrap with:
+2. Preview the complete policy and follow the [rollout guide](docs/governance-profiles.md). For example:
 
 ```bash
-REQUIRE_CODEQL_CHECKS=1 bash scripts/bootstrap_repo.sh <owner/repo>
+GOVERNANCE_PROFILE=team REQUIRE_CODEQL_CHECKS=1 bash scripts/generate_ruleset_payload.sh
 ```
 
 This avoids locking PRs on unstable check contexts while preserving a clear

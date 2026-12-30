@@ -41,21 +41,31 @@ def _load_config(path: Path) -> dict[str, Any]:
 
 
 def _as_list(payload: dict[str, Any], key: str) -> list[str]:
-    value = payload.get(key, [])
+    value = payload[key]
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         raise ValueError(f"Config key {key!r} must be a list of strings.")
+    if any(
+        not v.strip()
+        or v.startswith(("-", ":"))
+        or Path(v).is_absolute()
+        or ".." in Path(v).parts
+        for v in value
+    ):
+        raise ValueError("Expected nonempty repository-relative paths")
     return value
 
 
 def _is_ignored(repo_root: Path, rel_path: str) -> bool:
     cp = _run_git(repo_root, ["check-ignore", "-q", rel_path])
+    if cp.returncode not in (0, 1):
+        raise RuntimeError("git check-ignore failed")
     return cp.returncode == 0
 
 
 def _tracked_entries(repo_root: Path, rel_path: str) -> list[str]:
     cp = _run_git(repo_root, ["ls-files", "--", rel_path])
     if cp.returncode != 0:
-        return []
+        raise RuntimeError("git ls-files failed")
     return [line.strip() for line in cp.stdout.splitlines() if line.strip()]
 
 
@@ -84,6 +94,8 @@ def main() -> int:
         cfg = _load_config(config_path)
         local_only = _as_list(cfg, "local_only")
         tracked = _as_list(cfg, "tracked")
+        if not local_only and not tracked:
+            raise ValueError("No paths to audit")
     except Exception as exc:  # pragma: no cover - command line guard
         raise SystemExit(f"Invalid config: {exc}") from exc
 
@@ -91,9 +103,7 @@ def main() -> int:
 
     for rel_path in local_only:
         if not _is_ignored(repo_root, rel_path):
-            findings.append(
-                f"local_only path is not gitignored: {rel_path}"
-            )
+            findings.append(f"local_only path is not gitignored: {rel_path}")
         tracked_matches = _tracked_entries(repo_root, rel_path)
         if tracked_matches:
             findings.append(

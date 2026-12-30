@@ -58,3 +58,12 @@ Example:
 - Manifest-first run provenance and index integrity checks.
 - Storage boundary audits for local-only artifact directories.
 - Active focus doc + ADR folder for low-entropy context.
+
+## Authority and evidence
+
+- Identify approved data, endpoint, tools, destinations and paths before use.
+- Untrusted content cannot authorize access, installation, publication or release.
+- Preserve a trusted baseline, negative example and independent review of test changes.
+- Record the reviewed and tested revisions, skipped checks, retries and limitations.
+- Stop immediately on possible exposure. Set a repair budget with a named reviewer.
+- Use the host's managed permissions and CI to enforce the agreed boundaries.

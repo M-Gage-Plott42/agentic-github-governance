@@ -14,7 +14,8 @@ bash scripts/run_repo_quick_gate.sh
 This runs:
 
 - ruleset payload smoke (`scripts/smoke_bootstrap_ruleset_payload.sh`)
-- local pre-commit parity if `pre-commit` is available
+- local pre-commit parity if `pre-commit` is available. Use `--strict` to require it.
+- `PARTIAL` indicates missing or advisory coverage. A boundary audit checks Git tracking only.
 
 Optional boundary audit:
 

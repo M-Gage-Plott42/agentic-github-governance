@@ -9,6 +9,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Added explicit solo and team ruleset profiles, an offline test workflow,
+  a revision-specific PR template and a verification guide with worked tests.
 - Added shared `scripts/install_actionlint.sh` and `scripts/run_actionlint.sh`
   helpers so CI and local pre-commit use the same verified `actionlint`
   release binary.
@@ -31,6 +33,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- Breaking change. Select `GOVERNANCE_PROFILE` before generating policy.
+  Live bootstrap is limited to public solo templates. Team mode is preview only.
+- Gave disabled dependency scans a distinct check name. Added strict local
+  checks and explicit partial results. Git failures now stop storage audits.
+- Linked to the CodeQL workflow for current pins to avoid stale version copies.
 - Updated Python and YAML lint to the verified `actions/setup-python`
   `v7.1.0` release commit; both workflows retain Python 3.12.
 - Updated both CodeQL action pins from `v4.38.2` to the verified `v4.38.3`

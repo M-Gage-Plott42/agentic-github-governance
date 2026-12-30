@@ -10,12 +10,15 @@ This template consolidates maintainership patterns proven in the following repos
 ## Governance Defaults
 
 - Required CI checks with branch rulesets.
-- Admin bypass enabled in rulesets so required checks protect contributors without blocking owner/admin emergency pushes.
+- Choose [solo or team](governance-profiles.md) explicitly. Solo retains
+  administrator bypass with no required approval. Team has no configured
+  bypass and requires independent review. Only public solo bootstrap applies
+  settings. Team mode renders a proposal for the repository administrator.
 - Wiki and Projects disabled unless intentionally used.
 - Repository auto-merge may remain available for explicitly approved pull
   requests, but no workflow automatically queues Dependabot updates for merge.
 - Automatic branch deletion on merge enabled.
-- `CODEOWNERS` for ownership enforcement on critical paths.
+- `CODEOWNERS` routes reviews. Team rules require owner approval. Replace template handles before adoption.
 - `CONTRIBUTING.md` for predictable contribution expectations.
 
 ## Dependency and Security Defaults
@@ -27,10 +30,10 @@ This template consolidates maintainership patterns proven in the following repos
 - CodeQL action updates grouped so all workflow steps advance together in one
   Dependabot pull request.
 - Dependabot security updates enabled.
-- Private vulnerability reporting enabled.
+- Public solo bootstrap enables private vulnerability reporting. Adapt the reporting channel to the destination.
 - CodeQL advanced workflow enabled for Python and GitHub Actions.
-- The live template pins CodeQL init and analyze to the verified `v4.38.3`
-  release commit.
+- The [CodeQL workflow](../.github/workflows/codeql.yml) records the current
+  release and full commit for both init and analyze. Review both together.
 - CodeQL default setup disabled when advanced workflow is present.
 - CodeQL checks move to required status checks only after one confirmed green run.
 - Workflow action references pin to full commit SHAs for immutable releases.
@@ -60,7 +63,16 @@ This template consolidates maintainership patterns proven in the following repos
 - `AGENTS.md` operational guidance for repository-local agent behavior.
 - `CLAUDE.md` shim support for Claude Code without duplicating shared rules.
 - `docs/AGENTS.example.md` as a copy/adapt baseline for downstream repos.
-- Bootstrap ruleset payload generation covered by a dedicated smoke script.
+- The smoke script checks both profiles with all CodeQL and dependency
+  review flag combinations. The `governance` workflow also runs offline tests.
+- A disabled private dependency scan has a different check name. Verify an
+  actual scan before requiring `dependency-review`.
+- The quick gate reports `PARTIAL` for unavailable pre-commit or an advisory
+  boundary audit. `--strict` requires pre-commit and `--strict-boundaries`
+  activates and enforces the configured Git audit.
+- [AI-assisted review](ai-review.md) describes additional checks to configure
+  at the destination, including secret scans and independent test integrity.
+  Candidate-controlled automation alone cannot establish independence.
 - Required-check workflows use workflow-level concurrency so superseded runs are
   canceled instead of piling up on active branches.
 - Required-check workflows include `merge_group` triggers so merge queue can
@@ -72,7 +84,7 @@ This template consolidates maintainership patterns proven in the following repos
 
 - Documentation should be optimized for agent execution, not only human narrative.
 - Critical operational rules should be explicit, terse, and colocated with the repo.
-- The current source of truth for agent behavior is `AGENTS.md`.
+- `AGENTS.md` records conventions. Enforce access through managed controls.
 
 ### Entropy Control
 

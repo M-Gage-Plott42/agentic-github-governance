@@ -1,8 +1,14 @@
 # Default owner for all paths.
 * @M-Gage-Plott42
 
+# Template adopters must replace this handle with eligible local owners.
 # Critical governance and automation paths.
 /.github/workflows/ @M-Gage-Plott42
 /scripts/ @M-Gage-Plott42
 /AGENTS.md @M-Gage-Plott42
 /docs/standards.md @M-Gage-Plott42
+/.github/CODEOWNERS @M-Gage-Plott42
+/.pre-commit-config.yaml @M-Gage-Plott42
+/tests/ @M-Gage-Plott42
+/docs/ai-review.md @M-Gage-Plott42
+/docs/governance-profiles.md @M-Gage-Plott42

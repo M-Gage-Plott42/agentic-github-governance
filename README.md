@@ -14,7 +14,8 @@ GitHub governance defaults:
 - predictable CI and lint checks,
 - dependency hygiene with Dependabot,
 - security defaults and vulnerability reporting,
-- non-blocking admin bypass for branch rulesets,
+- explicit solo and team review profiles,
+- [AI-assisted review](docs/ai-review.md) with reproducible failure examples,
 - cross-agent instruction pattern with `AGENTS.md`, `CLAUDE.md`, and an
   illustrative AGENTS template.
 
@@ -27,17 +28,19 @@ agents:
 - `docs/standards.md` defines governance, CI, and quality baselines.
 - `docs/execution-plan-template.md` is the default plan format for non-trivial changes.
 
-## Use This Template In 60 Seconds
+## Start with the right review policy
 
 1. Click **Use this template** on GitHub to create your new repository.
 1. Set your repository name/description and confirm default branch is `main`.
-1. Run bootstrap to apply branch protection ruleset + security defaults:
+1. Replace the template owner in `.github/CODEOWNERS` and check the destination's reporting channel and automation permissions.
+1. [Compare solo and team profiles](docs/governance-profiles.md). Preview without contacting GitHub.
 
    ```bash
-   bash scripts/bootstrap_repo.sh <owner>/<repo>
+   GOVERNANCE_PROFILE=team bash scripts/generate_ruleset_payload.sh
+   python3 -m unittest discover -s tests -v
    ```
 
-1. Add/confirm topics so discoverability is instant:
+1. For a public project, optionally set discovery topics.
 
    ```bash
    gh repo edit <owner>/<repo> \
@@ -51,6 +54,9 @@ agents:
 
 ## Included Files
 
+- `docs/ai-review.md` and `docs/governance-profiles.md`
+- `.github/workflows/governance.yml` and `tests/`
+- `.github/pull_request_template.md`
 - `.github/dependabot.yml`
 - `.github/workflows/lint-python.yml`
 - `.github/workflows/lint-markdown.yml`
@@ -108,10 +114,14 @@ Use one command before push:
 bash scripts/run_repo_quick_gate.sh
 ```
 
-Optional strict boundary check:
+Use `--strict` to require pre-commit. The default diagnostic mode reports
+`PARTIAL` when the tool is absent or the boundary audit is advisory.
+Strict boundary mode enables that audit even without `--with-boundaries`.
+Supply a real policy file for your checkout. This checks Git ignore and
+tracking state, with no control over file reads or network traffic.
 
 ```bash
-bash scripts/run_repo_quick_gate.sh --with-boundaries --strict-boundaries
+bash scripts/run_repo_quick_gate.sh --strict --strict-boundaries --boundaries-config path/to/policy.json
 ```
 
 ## Workflow Hardening Defaults
@@ -122,8 +132,8 @@ predictable:
 - action references are pinned to full commit SHAs,
 - the live template uses the verified `actions/checkout` `v7.0.1` release
   commit across its required-check workflows,
-- the live template pins both CodeQL workflow steps to the verified
-  `v4.38.3` release commit,
+- both CodeQL steps use the same full commit in the
+  [CodeQL workflow](.github/workflows/codeql.yml), the authoritative version record,
 - Python and YAML lint use the verified `actions/setup-python` `v7.1.0`
   release commit with Python 3.12,
 - Python lint installs Ruff 0.15.1 to match the pinned pre-commit hook; update
@@ -180,13 +190,22 @@ Check:
 git remote -v
 ```
 
-## Bootstrap New Repo Settings
+## Bootstrap a public solo template
+
+**Migration.** Explicitly select `GOVERNANCE_PROFILE=solo` or `team`.
+Only public solo repositories support live bootstrap. Team mode is render-only
+and requires independent approval, code-owner review and no configured bypass.
+[Review the rollout and rollback guide](docs/governance-profiles.md) first.
 
 ```bash
-bash scripts/bootstrap_repo.sh M-Gage-Plott42/your-repo
+GOVERNANCE_PROFILE=solo RULESET_PAYLOAD_ONLY=1 bash scripts/bootstrap_repo.sh owner/repo
 ```
 
-This applies settings and rulesets with admin bypass so required checks protect PRs without blocking owner/admin direct pushes when needed.
+Omitting `RULESET_PAYLOAD_ONLY=1` applies repository settings, enables template
+and auto-merge features, and installs a ruleset with administrator bypass
+and zero required approvals. Only apply after explicit owner authorization.
+Each application replaces the named ruleset. Include all optional flags
+you intend to keep.
 
 For CodeQL, this template uses the advanced workflow in `.github/workflows/codeql.yml`, and bootstrap disables GitHub's CodeQL default setup to prevent SARIF upload conflicts.
 
@@ -195,7 +214,7 @@ If a legacy dynamic CodeQL workflow entry remains listed in Actions metadata, bo
 CodeQL required-check rollout is intentionally two-phase. After one confirmed green CodeQL run, enforce CodeQL checks in branch rulesets with:
 
 ```bash
-REQUIRE_CODEQL_CHECKS=1 bash scripts/bootstrap_repo.sh M-Gage-Plott42/your-repo
+GOVERNANCE_PROFILE=solo REQUIRE_CODEQL_CHECKS=1 bash scripts/bootstrap_repo.sh owner/repo
 ```
 
 ## Dependency Review (Optional, Gated)
@@ -213,15 +232,16 @@ Support matrix:
 Default behavior:
 
 - public repositories run dependency review automatically on pull requests;
-- private repositories keep the job dormant unless the repository variable
-  `ENABLE_DEPENDENCY_REVIEW=true` (or `1`) is set after the repository has the
-  required GitHub security feature enabled.
+- private repositories without `ENABLE_DEPENDENCY_REVIEW=true` (or `1`)
+  emit a separate `dependency-review-disabled` check. This cannot satisfy a
+  requirement named `dependency-review`. Confirm entitlement and test the real
+  job before requiring it. Never require the disabled name.
 
 Make dependency review required in branch rulesets only when the repository is
-ready for it:
+ready. This example previews the team policy:
 
 ```bash
-REQUIRE_DEPENDENCY_REVIEW=1 bash scripts/bootstrap_repo.sh M-Gage-Plott42/your-repo
+GOVERNANCE_PROFILE=team REQUIRE_DEPENDENCY_REVIEW=1 bash scripts/generate_ruleset_payload.sh
 ```
 
 Ruleset payload smoke test:
