@@ -16,13 +16,23 @@ concurrency:
 
 jobs:
   dependency-review:
-    if: ${{ github.event.repository.private == false || vars.ENABLE_DEPENDENCY_REVIEW == 'true' || vars.ENABLE_DEPENDENCY_REVIEW == '1' }}
+    # Only an enabled scan produces the required check name.
+    strategy:
+      matrix:
+        check_name:
+          - ${{ (github.event.repository.private == false || vars.ENABLE_DEPENDENCY_REVIEW == 'true' || vars.ENABLE_DEPENDENCY_REVIEW == '1') && 'dependency-review' || 'dependency-review-disabled' }}
+    name: ${{ matrix.check_name }}
     runs-on: ubuntu-latest
     steps:
+      - name: Explain disabled scan
+        if: matrix.check_name == 'dependency-review-disabled'
+        run: echo "Dependency review disabled. No dependency-review check was produced."
       - name: Checkout
+        if: matrix.check_name == 'dependency-review'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Dependency Review
+        if: matrix.check_name == 'dependency-review'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
         with:
           config-file: ./.github/dependency-review-config.yml

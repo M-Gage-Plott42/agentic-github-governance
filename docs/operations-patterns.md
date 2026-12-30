@@ -14,12 +14,13 @@ bash scripts/run_repo_quick_gate.sh
 This runs:
 
 - ruleset payload smoke (`scripts/smoke_bootstrap_ruleset_payload.sh`)
-- local pre-commit parity if `pre-commit` is available
+- local pre-commit parity if `pre-commit` is available. Use `--strict` to require it.
+- `PARTIAL` indicates missing or advisory coverage. A boundary audit checks Git tracking only.
 
-Optional boundary audit:
+For an enforced audit replace `path/to/policy.json` with the repository policy.
 
 ```bash
-bash scripts/run_repo_quick_gate.sh --with-boundaries --strict-boundaries
+bash scripts/run_repo_quick_gate.sh --strict --strict-boundaries --boundaries-config path/to/policy.json
 ```
 
 ## 2) Event-triggered setup (not every thread)
@@ -68,7 +69,7 @@ For repos with large local artifacts, declare boundaries:
 Validate boundaries:
 
 ```bash
-python3 scripts/check_storage_boundaries.py --config docs/policies/storage_boundaries.example.json --strict
+python3 scripts/check_storage_boundaries.py --config path/to/policy.json --strict
 ```
 
 ## 6) Active-doc contraction + ADR memory
