@@ -138,6 +138,28 @@ class PolicyTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("--boundaries-config", r.stderr)
 
+    def test_standalone_strict_audit_does_not_default_to_the_example(self):
+        sample = self.checkout / "docs/policies/storage_boundaries.example.json"
+        sample.parent.mkdir(parents=True)
+        sample.write_text(json.dumps({"local_only": [], "tracked": ["src/"]}))
+
+        def check(*args):
+            return subprocess.run(
+                ["python3", "scripts/check_storage_boundaries.py", *args],
+                cwd=self.checkout,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+
+        advisory = check()
+        self.assertEqual(advisory.returncode, 0, advisory.stderr)
+        strict = check("--strict")
+        self.assertEqual(strict.returncode, 2, strict.stdout)
+        self.assertIn("--config", strict.stderr)
+        explicit = check("--strict", "--config", str(sample))
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+
     def test_tracked_local_file_fails_even_if_later_ignored(self):
         policy = self.checkout / "policy.json"
         policy.write_text(json.dumps({"local_only": ["scratch/"], "tracked": ["src/"]}))

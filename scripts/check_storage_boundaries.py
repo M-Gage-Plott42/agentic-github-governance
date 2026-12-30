@@ -75,8 +75,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--config",
-        default="docs/policies/storage_boundaries.example.json",
-        help="Boundary config JSON path.",
+        help="Policy JSON path. Required in strict mode. Advisory default is the example.",
     )
     parser.add_argument(
         "--strict",
@@ -85,8 +84,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.strict and not args.config:
+        parser.error("Supply --config PATH for a strict audit.")
     repo_root = _repo_root()
-    config_path = (repo_root / args.config).resolve()
+    policy = args.config or "docs/policies/storage_boundaries.example.json"
+    config_path = (repo_root / policy).resolve()
     if not config_path.exists():
         raise SystemExit(f"Config not found: {config_path}")
 
